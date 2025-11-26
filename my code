@@ -1,0 +1,612 @@
+         DATA PRIVACY PRACTICAL FILE
+
+NAME	SAKSHI
+DEPARTMENT	COMPUTER SCIENCE
+ROLL NO	2023333
+SUBJECT	DATA PRIVACY
+
+Question 1: Write a program to perform encryption and decryption using Caesar cipher (substitutional cipher). 
+Code: 
+import string
+def encrypt_text(plaintext,n):
+    ans=""
+    lowercase = string.ascii_lowercase
+    uppercase = string.ascii_uppercase
+    
+    for ch in plaintext:
+        if ch ==" ":
+            ans+=" "
+        elif ch in uppercase:
+            index = uppercase.index(ch)
+            ans+= uppercase[(index+n)%26]
+        elif ch in lowercase:
+            index = lowercase.index(ch)
+            ans+= lowercase[(index + n)% 26]
+        else:
+            ans += ch
+    return ans
+
+
+def decrypt_text(ciphertext,n):
+    ans=""
+    lowercase = string.ascii_lowercase
+    uppercase = string.ascii_uppercase
+    
+    for ch in ciphertext:
+        if ch ==" ":
+            ans+=" "
+        elif ch in uppercase:
+            index = uppercase.index(ch)
+            ans+= uppercase[(index-n)%26]
+        elif ch in lowercase:
+            index = lowercase.index(ch)
+            ans+= lowercase[(index - n)% 26]
+        else:
+            ans += ch
+    return ans
+
+
+def main():
+    while True:
+        print("\n -------------CAESAR CIPHER PROGRAM---------------")
+        choice = input("\n Do you want to encrypt or decrypt? (e/d), or 'q' to quit: ").lower()
+        
+        if choice =='q':
+            print("Exiting program. ")
+            
+        if choice not in['e','d']:
+            print("Invalid chice, Please enter 'e' to encrypt, 'd'to decrypt, or 'q'to quit")
+            continue
+            
+        text = input('enter the text: ')
+        try:
+            shift = int (input("Enter the shift value: "))
+        except ValueError :
+            print("Shift must be a number, Try again.")
+            continue
+            
+        if choice == 'e':
+            encrypted = encrypt_text(text,shift)
+            print("Encrypted text: ",encrypted)
+        elif choice =='d':
+            decrypted = decrypt_text(text,shift)
+            print("Decrypted text: ",decrypted)
+            
+if __name__ =="__main__":
+main()
+
+Output:
+ 
+ 
+ 
+
+Question 2:  Write a program to perform encryption and decryption using Rail Fence Cipher (transpositional cipher) 
+Code:
+def encrypt_rail_fence(text, key):
+    if key < 4:
+        raise ValueError("Number of rails must be at least 4.")
+    
+    rail = ['' for _ in range(key)]
+    dir_down = False
+    row = 0
+
+    for ch in text:
+        rail[row] += ch
+     
+        if row == 0 or row == key - 1:
+            dir_down = not dir_down
+
+        row += 1 if dir_down else -1
+
+    return ''.join(rail)
+
+def decrypt_rail_fence(cipher, key):
+    if key < 4:
+        raise ValueError("Number of rails must be at least 4.")
+    
+    mark = [['\n' for _ in range(len(cipher))] for _ in range(key)]
+
+    dir_down = None
+    row, col = 0, 0
+
+    for i in range(len(cipher)):
+        if row == 0:
+            dir_down = True
+        if row == key - 1:
+            dir_down = False
+
+        mark[row][col] = '*'
+        col += 1
+        row += 1 if dir_down else -1
+
+    index = 0
+    for i in range(key):
+        for j in range(len(cipher)):
+            if mark[i][j] == '*' and index < len(cipher):
+                mark[i][j] = cipher[index]
+                index += 1
+
+    result = []
+    row, col = 0, 0
+    for i in range(len(cipher)):
+        if row == 0:
+            dir_down = True
+        if row == key - 1:
+            dir_down = False
+
+        if mark[row][col] != '\n':
+            result.append(mark[row][col])
+            col += 1
+
+        row += 1 if dir_down else -1
+
+    return ''.join(result)
+
+def main():
+    while True:
+        print("\nRail Fence Cipher")
+        print("1. Encrypt")
+        print("2. Decrypt")
+        print("3. Quit")
+
+        choice = input("Enter your choice: ")
+
+        if choice == '1':
+            plaintext = input("Enter plaintext: ")
+            try:
+                key = int(input("Enter key (number of rails, min 4): "))
+                if key < 4:
+                    print("Error: Number of rails must be at least 4.")
+                    continue
+                encrypted = encrypt_rail_fence(plaintext, key)
+                print(f"Encrypted text: {encrypted}")
+            except ValueError:
+                print("Invalid input. Please enter a valid integer.")
+
+        elif choice == '2':
+            ciphertext = input("Enter ciphertext: ")
+            try:
+                key = int(input("Enter key (number of rails, min 4): "))
+                if key < 4:
+                    print("Error: Number of rails must be at least 4.")
+                    continue
+                decrypted = decrypt_rail_fence(ciphertext, key)
+                print(f"Decrypted text: {decrypted}")
+            except ValueError:
+                print("Invalid input. Please enter a valid integer.")
+
+        elif choice == '3':
+            print("Exiting...")
+            break
+
+        else:
+            print("Invalid choice, try again.")
+
+if __name__ == "__main__":
+main()
+  
+    
+Output:
+ 
+Question 3:  Write a Python program that defines a function and takes a password string as input and returns its SHA-256 hashed representation as a hexadecimal string. 
+Code: 
+import struct
+
+K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5,
+    0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
+    0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc,
+    0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+    0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13,
+    0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3,
+    0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5,
+    0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
+    0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+]
+
+def right_rotate(value, bits):return ((value >> bits) | (value << (32 - bits))) & 0xFFFFFFFF
+
+def sha256(message):
+    # Initial hash values
+    H = [
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372,
+        0xa54ff53a, 0x510e527f, 0x9b05688c,
+        0x1f83d9ab, 0x5be0cd19
+    ]
+
+    # Pre-processing
+    message = bytearray(message.encode('utf-8'))
+    orig_len_in_bits = (8 * len(message)) & 0xffffffffffffffff
+    message.append(0x80)
+
+    while (len(message) * 8) % 512 != 448:
+        message.append(0)
+
+    message += orig_len_in_bits.to_bytes(8, byteorder='big')
+
+    # Process each 512-bit chunk
+    for chunk_start in range(0, len(message), 64):
+        chunk = message[chunk_start:chunk_start + 64]
+        w = list(struct.unpack('>16L', chunk)) + [0]*48
+
+        for i in range(16, 64):       s0 = right_rotate(w[i-15], 7) ^ right_rotate(w[i-15], 18) ^ (w[i-15] >> 3)
+            s1 = right_rotate(w[i-2], 17) ^ right_rotate(w[i-2], 19) ^ (w[i-2] >> 10)
+            w[i] = (w[i-16] + s0 + w[i-7] + s1) & 0xFFFFFFFF
+
+        a, b, c, d, e, f, g, h = H
+
+        for i in range(64):
+            S1 = right_rotate(e, 6) ^ right_rotate(e, 11) ^ right_rotate(e, 25)
+            ch = (e & f) ^ (~e & g)
+            temp1 = (h + S1 + ch + K[i] + w[i]) & 0xFFFFFFFF
+            S0 = right_rotate(a, 2) ^ right_rotate(a, 13) ^ right_rotate(a, 22)
+            maj = (a & b) ^ (a & c) ^ (b & c)
+            temp2 = (S0 + maj) & 0xFFFFFFFF
+
+            h, g, f, e, d, c, b, a = g, f, e, (d + temp1) & 0xFFFFFFFF, c, b, a, (temp1 + temp2) & 0xFFFFFFFF
+
+        H = [(x + y) & 0xFFFFFFFF for x, y in zip(H, [a, b, c, d, e, f, g, h])]
+
+    return ''.join(f'{value:08x}' for value in H)
+
+# Example usage
+if __name__ == "__main__":
+    password = input("Enter your password: ")
+print("SHA-256 Hashed Password:", sha256(password))
+Output:
+ 
+ 
+ 
+
+Question 4:  Write a Python program that reads a file containing a list of usernames and passwords, one pair per line (separated by a comma). It checks each password to see if it has been leaked in a data breach. You can use the "Have I Been Pwned" API (https://haveibeenpwned.com/API/v3) to check if a password has been leaked. 
+Code:
+import hashlib
+import requests
+import os
+
+def make_hash(password):
+    return hashlib.sha1(password.encode("utf-8")).hexdigest().upper()
+
+def check_api(prefix):
+    url = "https://api.pwnedpasswords.com/range/" + prefix
+    response = requests.get(url)
+    if response.status_code != 200:
+        raise RuntimeError(f"Error fetching data: {response.status_code}")
+    return response.text.splitlines()
+
+def password_check(password):
+    sha1 = make_hash(password)
+    prefix = sha1[:5]
+    suffix = sha1[5:]
+    results = check_api(prefix)
+
+    for line in results:
+        hash_suffix, count = line.split(":")
+        if hash_suffix == suffix:
+            return int(count)
+    return 0
+
+def check_file(filepath):
+    if not os.path.exists(filepath):
+        print("File not found:", filepath)
+        return
+
+    with open(filepath, "r", encoding="utf-8") as file:
+        for line in file:
+            if "," not in line:
+                continue
+            username, password = line.strip().split(",", 1)
+            count = password_check(password)
+            if count > 0:
+                print(f"{username} -> YES, breached {count} times")
+            else:
+                print(f"{username} -> NO, not found in breaches")
+Output:
+ 
+ 
+Make a file in folder 
+ 
+
+ 
+Question 5:  Write a Python program that generates a password using a random combination of words from a dictionary file. 
+Code: 
+import random
+import string
+from pathlib import Path
+
+DICTIONARY_FILE = "dictionary.txt"
+
+def create_dictionary_file(file_path=DICTIONARY_FILE) -> int:
+    chars = list(string.ascii_lowercase + string.ascii_uppercase + string.digits + string.punctuation)
+    with open(file_path, "w", encoding="utf-8") as f:
+        for ch in chars:
+            f.write(ch + "\n")
+    return len(chars)
+
+def load_dictionary(file_path=DICTIONARY_FILE):
+    with open(file_path, "r", encoding="utf-8") as f:
+        return [line.strip() for line in f if line.strip()]
+
+def generate_password(
+    words_list,
+    num_words: int = 4,
+    separator: str = "-",
+    capitalize: bool = True,
+    add_number: bool = True,
+    add_symbol: bool = True,
+) -> str:
+    if not words_list:
+        raise ValueError("Dictionary is empty.")
+
+    if num_words <= 0:
+        raise ValueError("num_words must be >= 1")
+
+    # If requesting more entries than available, allow repeats.
+    if num_words > len(words_list):
+        chosen = random.choices(words_list, k=num_words)
+    else:
+        chosen = random.sample(words_list, num_words)
+
+    if capitalize:
+        chosen = [w.capitalize() for w in chosen]
+
+    password = separator.join(chosen)
+
+    if add_number:
+        password += str(random.randint(10, 99))
+
+    if add_symbol:
+        password += random.choice(string.punctuation)
+
+    return password
+
+def main():
+    path = Path(DICTIONARY_FILE)
+    if not path.exists():
+        count = create_dictionary_file(path)
+        print(f"Created '{path}' with {count} entries.")
+
+    words = load_dictionary(path)
+
+    password = generate_password(
+        words_list=words,
+        num_words=4,
+        separator="-",
+        capitalize=True,
+        add_number=True,
+        add_symbol=True,
+    )
+
+    print("Your generated password is:")
+    print(password)
+
+if __name__ == "__main__":
+main()
+Output:
+ 
+ 
+ 
+Auto make dictionary file. 
+Question 6:  Write a Python program that simulates a brute-force attack on a password by trying out all possible character combinations.
+Code: 
+
+import itertools
+import string
+import time
+
+def brute_force_attack(target_password, max_length):
+    """
+    Simulates a brute-force attack to guess the target password.
+    :param target_password: The password the attacker is trying to guess.
+    :param max_length: The maximum length of password guesses.
+    """
+
+    # Characters to try: letters + digits + punctuation
+    characters = string.ascii_letters + string.digits + string.punctuation  
+
+    start_time = time.time()  # Start timer
+    attempts = 0  # Counter for guesses
+
+    # Try all possible lengths from 1 to max_length
+    for length in range(1, max_length + 1):
+        # Generate all possible combinations of the given length
+        for guess in itertools.product(characters, repeat=length):
+            guess_password = ''.join(guess)  # Convert tuple to string
+            attempts += 1
+
+            print(f"Trying... Attempt {attempts}: {guess_password}")
+
+            if guess_password == target_password:
+                end_time = time.time()
+                print(f"\nPassword hacked! '{guess_password}' found in {round(end_time - start_time, 2)} seconds.")
+                print(f" Total attempts: {attempts}")
+                return
+
+    # If not found
+    print("\n Password not found within the given length.")
+    print(f" Total attempts made: {attempts}")
+
+
+# Example usage
+target_password = "pri"   # The password to guess
+max_length = 8            # Maximum length to attempt
+brute_force_attack(target_password, max_length)
+Output:
+ 
+ 
+ 
+Question 7:  Demonstrate the usage/sending of a digitally signed document.
+Code: 
+from hashlib import sha256
+
+# Function to find gcd 
+def euclid(m, n):
+    if n == 0:
+        return m
+    else:
+        return euclid(n, m % n)
+
+# Extended Euclidean Algorithm for multiplicative inverse
+def exteuclid(a, b):
+    r1, r2 = a, b
+    s1, s2 = 1, 0
+    t1, t2 = 0, 1
+    
+    while r2 > 0:
+        q = r1 // r2
+        r1, r2 = r2, r1 - q * r2
+        s1, s2 = s2, s1 - q * s2
+        t1, t2 = t2, t1 - q * t2
+    
+    if t1 < 0:
+        t1 = t1 % a
+    return (r1, t1)
+
+# Step 1: Choose two prime numbers
+p = 823
+q = 953
+n = p * q
+Pn = (p-1) * (q-1)
+
+# Step 2: Choose public key 'e'
+e = 313  # encryption key
+r, d = exteuclid(Pn, e)
+
+if r == 1:
+    print("Decryption key (Private Key) is:", d)
+else:
+    print("Invalid encryption key, choose another one.")
+
+# Step 3: Message to be signed
+M = "Digital Signatures are secure"
+print("\nOriginal Message:", M)
+
+# Step 4: Hash the message
+hashed_msg = int(sha256(M.encode()).hexdigest(), 16)
+print("Hashed Message (integer):", hashed_msg)
+
+# Step 5: Alice signs the hash with her private key
+S = pow(hashed_msg, d, n)
+print("Digital Signature:", S)
+
+# Step 6: Bob verifies the signature using Alice’s public key
+M1 = pow(S, e, n)
+
+# Step 7: Verification
+if M1 == hashed_msg % n:   # Compare mod n
+    print("Signature Verified. Message is authentic.")
+else:
+    print(" Signature Invalid. Message may be altered.")
+
+Output:
+ 
+ 
+Question 8:  Students need to conduct a data privacy audit of an organization to identify potential vulnerabilities and risks in their data privacy practices. 
+Answer:
+***Case Study :  Data Privacy Audit***
+           
+     BigBasket Data Privacy Breach In India
+
+Bigbasket :  BigBasket is one of India’s largest online grocery delivery services, serving millions of customers across the country. It collects personal data such as names, phone numbers, addresses, payment details, and order history to deliver products and provide personalized services.
+
+Incident:    
+Year: 2020
+Data breach exposed sensitive data of over 20 million users
+Database left unsecured and accessible online
+
+Vulnerabilities Identified:
+a)Unsecured Database: The company’s database was reportedly left exposed on the internet without proper security measures.
+b)Weak Access Controls: Lack of strong authentication for database access.
+c)Lack of Encryption: Customer data was stored without adequate encryption.
+d)Third-party Integration Risks: APIs connected to third-party services were vulnerable.
+e)Delayed Incident Response: Breach detection and notification to affected users were not timely.
+
+Impact:
+Exposure of customer names, phone numbers, email IDs, physical addresses, passwords, and order histories.
+Risk of phishing attacks, identity theft, and financial fraud.
+Loss of customer trust and damage to brand reputation.
+Regulatory scrutiny under Indian data protection laws.
+
+Response & Remediation:
+Database taken offline and vulnerabilities fixed
+Password reset for affected users
+Implementation of stronger encryption and access controls
+Internal security review and third-party risk assessment
+User notifications and cooperation with regulators
+Question 9:  Students needs to explore the requirements of the Data Protection Regulations and develop a plan for ensuring compliance with the regulation.
+Answer:
+Case Study – JustDial Data Breach Incident (2019)
+ Data of ~100 million users exposed (names, numbers, emails, addresses). Cause: Unprotected APIs & weak controls. 
+Non-compliance under DPDP Act:
+ No adequate security safeguards. 
+Breach not reported to users or regulator. 
+Over-collection & retention of data.
+ Remediation for compliance: 
+Secure APIs, encrypt data, enforce access control. Notify affected users + Data Protection Board. 
+Revise notices & consents. 
+Appoint DPO, conduct impact assessments.
+ 
+Question 10:  Students need to explore ethical considerations in data privacy, such as the balance between privacy and security, the impact of data collection and analysis on marginalized communities, and the role of data ethics in technology development.
+Answer:
+Case Study: Data Privacy Audit – Vodafone India Data Leak
+
+Vodafone India:
+Vodafone India (VI) is one of the largest telecommunications providers in India, offering mobile and data services to millions of users across the country. As a telecom operator, Vodafone collects a wide range of personal data from its customers, including phone numbers, call records, location data, billing information, and customer service interactions. This data is used to optimize services, improve customer experience, and manage billing and customer support.
+
+Incident:	
+•	Year: 2020
+•	Data Breach Exposure:     10 million users
+•	Nature of Incident: The breach was caused by weak security measures that allowed unauthorized access to sensitive customer data.
+•	Database Vulnerability: The exposed data was stored in insecure databases and lacked the necessary encryption or access control protocols to protect it from unauthorized access.
+
+Vulnerabilities Identified:
+1.	Unsecured Database:
+o	The company’s internal systems, including databases containing customer data, were left inadequately protected. The data was stored without sufficient encryption and was vulnerable to external attacks.
+2.	Weak Access Controls:
+o	Lack of strong authentication mechanisms and access controls meant that unauthorized personnel could easily access sensitive customer data, increasing the risk of internal and external breaches.
+3.	Lack of Encryption:
+o	Sensitive personal information, including billing details, call records, and location data, was stored without robust encryption. This left data exposed to potential breaches, as encryption serves as an essential safeguard against unauthorized data access.
+4.	Third-party Integration Risks:
+o	Vodafone’s integration with third-party vendors for services such as data analysis and customer support involved weak security practices, making the data accessible to unauthorized parties through vulnerable APIs and other external integrations.
+5.	Delayed Incident Response:
+o	The company detected the breach late, and affected customers were not immediately notified, which allowed hackers to exploit the leaked data for extended periods. This delayed response also led to questions about Vodafone's incident response protocols and its commitment to user security.
+
+Impact:
+1.	Exposure of Sensitive Customer Data:
+o	Personal data exposed included names, phone numbers, addresses, billing information, and call records. The breach also compromised user privacy and left many customers vulnerable to follow-up attacks, such as phishing or identity theft.
+2.	Risk of Phishing Attacks:
+o	With phone numbers and other personal details exposed, customers were at high risk of phishing attacks, where attackers could impersonate Vodafone or other trusted entities to steal sensitive information.
+3.	Identity Theft and Financial Fraud:
+o	The breach posed a serious risk of identity theft and financial fraud, as sensitive billing data could be used to conduct unauthorized transactions or open fraudulent accounts in the victims’ names.
+4.	Loss of Customer Trust:
+o	The breach severely impacted customer trust, which is critical for telecom providers. Customers were concerned about the security of their personal information and whether Vodafone could protect them from future incidents.
+5.	Regulatory Scrutiny:
+o	Following the breach, Vodafone India faced scrutiny under India’s data protection laws, which mandate that companies take adequate measures to protect consumer data. The breach raised concerns about Vodafone’s compliance with regulatory standards and its ability to uphold the privacy of its customers.
+
+Response & Remediation: 
+1.	Database Taken Offline and Vulnerabilities Fixed:
+o	Upon discovering the breach, Vodafone immediately took the affected database offline and worked to fix the vulnerabilities, including implementing stronger access controls and security protocols.
+2.	Password Reset and User Security Measures:
+o	Affected users were advised to reset their account passwords and to monitor their accounts for suspicious activities. Vodafone also implemented additional two-factor authentication (2FA) for user accounts.
+3.	Stronger Encryption and Access Controls:
+o	The company introduced stronger encryption methods for storing sensitive data, ensuring that all customer data is now encrypted both at rest and in transit. This measure was put in place to safeguard against any future unauthorized access.
+4.	Internal Security Review and Third-party Risk Assessment:
+o	Vodafone conducted an internal security audit to assess vulnerabilities in its infrastructure and to evaluate the security measures of its third-party service providers. The company also reviewed its third-party API integrations to ensure that external services met adequate security standards.
+5.	User Notifications and Regulatory Cooperation:
+o	Vodafone sent notifications to affected customers, informing them about the breach and advising them on the necessary steps to secure their accounts. The company also cooperated with regulators, providing them with necessary details about the breach and the steps being taken to mitigate further risks.
+
+Conclusion:
+The Vodafone India Data Leak highlights the ethical and technical challenges faced by companies in protecting sensitive customer data, especially in sectors like telecommunications, where large volumes of personal information are processed. The breach underscores the importance of strong data protection protocols, including encryption, access control, and regular security audits.
+Additionally, the case emphasizes the ethical responsibility of companies to protect marginalized communities, who may be more vulnerable to the risks of data breaches. For Vodafone, this incident resulted in a loss of customer trust, financial risks, and potential regulatory penalties, which could have been mitigated through better security measures and faster response times.
+Moving forward, Vodafone and other companies in the telecom industry must prioritize data privacy and security to ensure compliance with data protection laws and to maintain customer confidence in the digital age.
+
+
+
+
